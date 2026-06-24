@@ -1,5 +1,8 @@
 #include "calculator.h"
 
+#include <string.h>
+
+#include "../utils/normalizer.h"
 #include "../utils/validator.h"
 #include "../parser/infix_to_postfix.h"
 #include "../evaluator/evaluator.h"
@@ -24,9 +27,25 @@
  */
 int calculate(const char *expression, double *result)
 {
+    char normalized[4096];
     char postfix[4096];
+    int status;
 
-    int status = validate_expression(expression);
+    if (expression == NULL || result == NULL)
+    {
+        return 1;
+    }
+
+    if (strlen(expression) >= sizeof(normalized))
+    {
+        return 1;
+    }
+
+    strcpy(normalized, expression);
+    normalizeExpression(normalized);
+    trimTrailingOperators(normalized);
+
+    status = validateExpression(normalized);
 
     if (status != 0)
     {
@@ -34,7 +53,7 @@ int calculate(const char *expression, double *result)
     }
 
     status = convert_infix_to_postfix(
-        expression,
+        normalized,
         postfix,
         sizeof(postfix)
     );
